@@ -56,7 +56,7 @@ La connexion effectuée, effectuez la commande `cd DAISEE`. Ceci fait, tapez `na
   
 Ensuite, enregistrez le fichier avec ctrl+o puis 'Enter', puis quittez nano avec ctrl+x.  
   
-Editons alors `config.toml` de la même manière en exécutant `nano config.toml` puis en collant le code suivant :  
+Editons alors **config.toml** de la même manière en exécutant `nano config.toml` puis en collant le code suivant :  
 ```
 [parity]
 chain = "demo-spec.json"
@@ -94,12 +94,12 @@ A partir d'ici il y a trois cas de figures :
  
 ### Connecter les noeuds 
 
-Le but de cet étape est de connecter les noeuds ensemble. Pour ce faire, nous allons éditer le fichier de configuration `config.toml`.  
+Le but de cet étape est de connecter les noeuds ensemble. Pour ce faire, nous allons éditer le fichier de configuration **config.toml**.  
 Mais auparavant, il s'agit de récupérer l'enode de votre noeud, ce que l'on obtient soit en ré cupérant la ligne *Public node URL* à partir de 'enode' jusqu'à '30303' compris dans le terminal, à l'endroit qui vous a permis de récupérer l'adresse IP du raspberry, soit dans l'UI en allant sur l'onglet représenté par les barres de réseau dans le champ enode (il y aura peut être besoin de rafraîchir la page pour qu'elle s'affiche correctement avec la touche f5).
 ![](https://framapic.org/bgZb0PSYhs7m/VkpAgUf4psdO)  
 *l'enode est en bas à droite*  
 
-Vous devez donc entrer les enodes des autres participants dans votre fichier `config.toml`. Pour ce faire, ajouter dans la partie **[network]** :
+Vous devez donc entrer les enodes des autres participants dans votre fichier **config.toml**. Pour ce faire, ajouter dans la partie **[network]** :
 ```
 pour ajouter 1 noeud :
 bootnodes = ["enode://ff14ae0a273e08ffbbe20b4b398460eb471e23f1b4301ce46b92a86ad420f67b9b470d097f1939fa7b9b2aae7d24e72cf7c63fe67217bdf3fd6cb60bbb7ecc59@192.168.0.47:30300"]  
@@ -117,7 +117,7 @@ Si les ajouts ont bien été effectués, vous devez voir dans le terminal le nom
 Pour que cette implémentation en Proof Of Authority fonctionne, nous allons définir quels sont les noeuds qui vont valider les transactions.  
 Ces validateurs correspondent à des comptes de la blockchain.  
   
-Une fois que les validateurs ont été choisis, tous les participants vont remplacer dans demo-spec.json les lignes suivantes dans la partie `validators` :
+Une fois que les validateurs ont été choisis, tous les participants vont remplacer dans **demo-spec.json** les lignes suivantes dans la partie `validators` :
 ```
 "list": [
     "0x005d23c129e6866B89E1C73FC3b05014255CEFA2",
@@ -127,7 +127,7 @@ Une fois que les validateurs ont été choisis, tous les participants vont rempl
 *Remplacer les adresses écrites ici par ceux des validateurs désignés. Ces derniers peuvent accéder à l'adresse de leur compte dans l'UI, onglet **Accounts**, noté juste en dessous du nom de leur compte*
 *A la fin de chaque addresse, rajoutez une virgule, sauf pour la dernière, sinon Parity reportera un problème dans le fichier*
 
-De plus pour les validateurs, quelques étapes en plus sont à effectuer. Il faut d'une part rajouter dans le `config.toml` que le compte a été désigné comme validateurs avec les lignes suivantes :
+De plus pour les validateurs, quelques étapes en plus sont à effectuer. Il faut d'une part rajouter dans le **config.toml** que le compte a été désigné comme validateurs avec les lignes suivantes :
 ```
 [account]
 password = ["node.pwds"]
@@ -144,7 +144,7 @@ Et créer le fichier node.pwds ( `nano node.pwds` ) où vous n'écrirez que le m
 Pour effectuer les actions suivantes, les comptes doivent être alimentés en Ether, le "carburant" de la blockchain.
 > \[Ether\] : l'Ether, comme les autres cryptomonnaies, a pour but de permettre le fonctionnement de la blockchain. Sans Ether, une blockchain Ethereum ne peut pas fonctionner, car pour pouvoir effectuer une action au sein de la blockchain, il faut payer le droit de faire cette action en Ether. Ceci permet de responsabiliser les participants et empêche les attaques de type "déni de service".  
 
-Pour ce faire, dans la partie **accounts** du fichier `demo-spec.json`, chaque participant doit rajouter son compte et elui des autres de la manière suivante : 
+Pour ce faire, dans la partie **accounts** du fichier **demo-spec.json**, chaque participant doit rajouter son compte et celui des autres de la manière suivante : 
 ```
 "0x005d23c129e6866B89E1C73FC3b05014255CEFA2": { "balance": "100000000000000000000" }
 ```
@@ -156,4 +156,46 @@ Si c'est le cas, ajoutez dans votre carnet d'adresses les comptes des autres par
 ![](https://framapic.org/UYgClcmnF97S/bungWbnezu8i) 
 *L'adresse d'un compte est affichée sous son nom dans l'onglet **Accounts** .*
  
- The current version displays Ethereum transactions and realtime data from the energy monitoring application
+## Smart-contracts
+
+Pour l'application de DAISEE que nous allons mettre en oeuvre, nous aurons besoin d'un fichier présent dans le dossier `/home/pi/DAISEE`, nommé **daisee.sol**.   
+Ce dernier est composée de deux parties, la première permettant de créer un token, le DaiseeCoin, qui permettra de financer les transactions, et la deuxième partie correspond à l'échange d'énergie entre les pairs et le stockage de données dans la blockchain.  
+
+
+### Déploiement des contrats  
+
+Un seul des participants va déployer ces contrats car de par le fonctionnement de la blockchain, ils seront décentralisés et tous pourront y accéder.
+
+Allez dans l'onglet **Contracts**, cliquez sur "DEVELOP" et collez le code de **token.sol**.
+![](https://framapic.org/bd3PlL7voo1h/Y0rstT9XQlNr)  
+  
+Selectionnez dans 'Select a Solidity version' la version 0.4.2 et cliquez sur "COMPILE". Choisissez ensuite dans 'Select a contract' le contrat MyAdvancedToken et cliquez sur "DEPLOY".
+![](https://framapic.org/j2Q5T3lleA8c/6UVWBTQgAE8v)  
+  
+Entrez les infos du contrat tels que présentés aux images suivantes puis confirmez avec le mot de passe du compte qui déploie le contrat.
+![](https://framapic.org/xL3WJP6DyOC3/fmSPKmy0NYAX)  
+  
+![](https://framapic.org/3EFEwAHH5LLm/GNCVekcH76oc)  
+  
+![](https://framapic.org/sBVW01VIdool/tvvgpXF9qD1T)  
+  
+Ensuite selectionnez le contrat Daisee dans 'Select a contract' et cliquez de nouveau sur "DEPLOY"
+![](https://framapic.org/wNAfTD8HJQgU/ux4Q4HRwCMsL)  
+
+Appelez le simplement Daisee et confirmez la transaction. Les deux smart-contracts apparaissent maintenant dans l'onglet **Contracts**.
+![](https://framapic.org/3kiQhcuf7ECw/zkhGxv6s8Xqt)  
+
+### Partage des contrats  
+
+Pour que tous les noeuds puissent utiliser ces contrats, ils doivent l'ajouter. Pour ce faire, nous allons récupérer deux infos sur chacun des contrats. La première correspond à l'adresse (0x-------------).
+![](https://framapic.org/g85tjH3yB6Wq/bUWJaJJD66Uy)  
+
+La deuxième correspond à l'ABI, que l'on peut trouver en cliquant sur le contrat puis sur "DETAILS" en haut à droite, et il sera affiché tout en bas.
+![](https://framapic.org/ggeEzw2RetGL/ettadL1qIifq)
+*Pour le copier facilement, cliquer sur son code puis ctrl+a (sélectionner tout le code) puis ctrl+c (copier)*  
+
+Les autres noeuds vont alors pouvoir utiliser ces informations en cliquant dans **Contracts** puis "WATCH", 'Token' pour DaiseeCoin et 'Custom Contract' pour Daisee, et en collant les informations dans le bon champ.
+![](https://framapic.org/2ZqtxW66tU0J/gLyV9E25nlKA)  
+
+Une fois ceci fait, chacun des noeuds doit pouvoir voir les deux contrats dans l'onglet **Contracts**.
+![](https://framapic.org/HLM8W77L0qGc/gG1ZV3zQrIfQ)
