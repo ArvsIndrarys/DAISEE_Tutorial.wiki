@@ -199,3 +199,70 @@ Les autres noeuds vont alors pouvoir utiliser ces informations en cliquant dans 
 
 Une fois ceci fait, chacun des noeuds doit pouvoir voir les deux contrats dans l'onglet **Contracts**.
 ![](https://framapic.org/HLM8W77L0qGc/gG1ZV3zQrIfQ)
+  
+Il est possible actuellement de mettre à jour manuellement la production et la consommation d'énergie. Pour ce faire, cliquez sur le contrat 'Daisee', puis "EXECUTE" en haut à droite, et choisissez la fonction **setProduction()** ou **consumeEnergy()**.
+![](https://framapic.org/r3IFUYGIKWYQ/pp71NzT78HIl)  
+  
+![](https://framapic.org/M2JzuIOl9qbP/8Na2nbGOd3Ds)
+
+### Echanges d'énergie de pair à pair  
+
+Pour montrer les possibilités de l'application DAISEE, nous allons mettre en oeuvre un échange simple d'énergie entre un producteur et un consommateur.  
+Dans l'idée de DAISEE, ces échanges peuvent se faire automatiquement à partir d'un capteur de consommation/production d'énergie.  
+
+C'est grâce aux DaiseeCoin que les comptes peuvent acheter de l'énergie. Pour l'instant, seul celui qui a déployé le contrat sur la blockchain en possède.  
+Ce dernier va donc partager ses DaiseeCoin dans le cadre de cet exemple pour que chacun puisse expérimenter. Pour cela, il va cliquer sur le contrat 'DaiseeCoin' puis sur "EXECUTE", choisir la fonction **tranfer()** puis le compte auquel il va transférer les coins et enfin le nombre de coins. Donnez en suffisamment pour vous permettre d'expérimenter comfortablement.  
+![](https://framapic.org/hEnxxGglRRbo/g8v0EeoEXtqh)
+*Dans le cadre d'une utilisation de production, le seul moyen d'obtenir des DaiseeCoin sera soit d'en acheter, soit de vendre de l'énergie via les contrats DAISEE.*
+
+\[Pour ceux qui veulent acheter de l'énergie (consommateurs\]
+Sélectionnez le contrat DaiseeCoin, cliquez sur "EXECUTE" et choisissez la fonction **approve()**. Dans le choix de l'adresse, sélectionnez Daisee et mettez un nombre de DaiseeCoin arbitraire.
+![](https://framapic.org/EI0aeE27EcYp/Pdxkc9PRY3gs)
+  
+Sélectionnez le contrat Daisee, cliquez sur "EXECUTE" et choisissez la fonction **buyEnergy()**. Suivez les choix à partir de l'image suivante (day1 correspond à un producteur).  
+![](https://framapic.org/H2KXkbDsARVP/ttqM4ZIHONwO)
+*La transaction sera refusée si le montant entré supérieur au montant entré dans **approve()**.*
+
+## DApp
+
+Une DApp correspond à une interface Web permettant d'intéragir avec un SmartContract. Le fonctionnement est alors similaire à n'importe quel site actuel permettant d'intéragir avvec une base de données (sous condition que nous avons assez d'Ether pour réaliser nos transactions).  
+La DApp que nous allons présenter permet de suivre en temps réel les transactions Ethereum ainsi que le suivi de l'énergie.
+
+Pour ce faire, accédons au dossier DApp-v2/dapp `cd ~/DAISEE/DApp-v2/dapp`, recréons un fichier **config.yml** qui permet d'envoyer les informations au serveur afin de se connecter à la blockchain `nano config.yml` et adaptons le code suivant à nos besoins :   
+```
+contracts:
+  daisee: '0xbeaE6e2747bD6db798d222E2D2185c484b5f2f9d'
+  token: '0x9cf61b2b43f5695D65e633d0CA2dC03908eB6dd1'
+user:
+  login: 'daisee'
+  pwd: '4df74be9792adc7848b15d833748b3affe59fced7e5dd5623831fa3040424761'
+  coinbase: '0x005d23c129e6866b89e1c73fc3b05014255cefa2'
+  name: 'node1'
+  type: 'C'
+  url: 'http://0.0.0.0'
+  sensorId:
+  sensorLogin: ''
+  sensorPassword: ''
+  sensorSource: ''
+  sensorPort: ''
+```
+
+|Type|Field|Description|
+| ------------- | ------------- | ------------- |
+|**contracts**|||
+| |daisee| l'adresse de Daisee sur la blockchain|
+| |token| l'adresse de DaiseeCoin sur la blockchain|
+|**user**|||
+| |login | le nom du compte |
+| |pwd | le hash du mot de passe du compte |
+| |coinbase | l'adresse du compte |
+| |type | type de compte ('C' for consumer, 'P' for producer). inutile ici |
+| |url | 0.0.0.0 |
+
+> pour obtenir le hash du mot de passe, accédez après avoir lancé le serveur à http://**<ip_raspberry>**:5000/hash/<password>  
+> nous laisserons les informations du senseur vides  
+
+Ensuite nous lançons le serveur avec `export FLASK_APP=server.py` puis `python3 -m flask run --host=0.0.0.0`
+
+Nous pouvons alors accéder à cette interface sur le navigateur à l'adresse http://**<ip_raspberry>**:5000.  
+![](https://framapic.org/K9JXZbyw9yR4/QuA3uLk6DDNv)
